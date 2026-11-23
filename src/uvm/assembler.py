@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from uvm.encoder import encode, encode_program, format_bytes
-from uvm.errors import UvmError
+from uvm.errors import UvmError, run_safely
 from uvm.parser import parse_program
 
 
@@ -54,13 +54,7 @@ def assemble(args):
 
 def main(argv=None):
     """Точка входа ассемблера; вернуть код выхода."""
-    args = parse_args(argv)
-    try:
-        assemble(args)
-    except UvmError as exc:
-        print(f"Ошибка: {exc}", file=sys.stderr)
-        return 1
-    return 0
+    return run_safely(assemble, parse_args(argv))
 
 
 if __name__ == "__main__":
