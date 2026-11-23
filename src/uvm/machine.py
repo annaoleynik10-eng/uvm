@@ -7,7 +7,8 @@
 """
 from uvm.decoder import decode
 from uvm.errors import UvmError
-from uvm.spec import COMMAND_SIZE, LOAD_CONST, READ_MEM, WRITE_MEM
+from uvm.spec import (BIT_AND, COMMAND_SIZE, LOAD_CONST, READ_MEM,
+                      WRITE_MEM)
 
 MEMORY_SIZE = 1 << 16
 
@@ -30,6 +31,7 @@ class Machine:
             LOAD_CONST: self.load_const,
             READ_MEM: self.read_mem,
             WRITE_MEM: self.write_mem,
+            BIT_AND: self.bit_and,
         }
 
     def load(self, code):
@@ -90,3 +92,9 @@ class Machine:
         """Запись: снять значение, потом адрес; mem[адрес + B] = значение."""
         value = self.pop()
         self.memory[self.address(self.pop(), offset)] = value
+
+    def bit_and(self, offset):
+        """Побитовое «и»: снять x, потом адрес; положить x & mem[адрес + B]."""
+        value = self.pop()
+        operand = self.memory[self.address(self.pop(), offset)]
+        self.stack.append(value & operand)
