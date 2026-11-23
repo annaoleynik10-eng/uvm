@@ -62,16 +62,7 @@ class ParserTest(unittest.TestCase):
 
 
 class AssemblerCliTest(unittest.TestCase):
-    """Режим тестирования выводит поля команд."""
-
-    def test_test_mode(self):
-        """Вывод в формате полей и значений."""
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = main([os.path.join(PROGRAMS, "spec_tests.asm"),
-                         os.devnull, "--test"])
-        self.assertEqual(code, 0)
-        self.assertIn("A=7, B=397", out.getvalue())
+    """Ошибки в программе дают код выхода 1."""
 
     def test_error_code(self):
         """При ошибке код выхода 1."""

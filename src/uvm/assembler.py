@@ -2,6 +2,7 @@
 import argparse
 import sys
 
+from uvm.encoder import encode, encode_program, format_bytes
 from uvm.errors import UvmError
 from uvm.parser import parse_program
 
@@ -26,18 +27,29 @@ def read_source(path):
         raise UvmError(f"не удалось прочитать {path}: {exc}") from None
 
 
-def print_program(program):
-    """Вывести внутреннее представление: поля и значения каждой команды."""
+def write_binary(path, data):
+    """Записать машинный код в двоичный файл."""
+    try:
+        with open(path, "wb") as file:
+            file.write(data)
+    except OSError as exc:
+        raise UvmError(f"не удалось записать {path}: {exc}") from None
+
+
+def print_bytes(program):
+    """Вывести машинный код каждой команды в байтовом формате."""
     for instruction in program:
-        print(instruction.fields())
+        print(format_bytes(encode(instruction)))
 
 
 def assemble(args):
-    """Перевести программу во внутреннее представление."""
+    """Ассемблировать программу и записать результат в двоичный файл."""
     program = parse_program(read_source(args.source))
+    data = encode_program(program)
+    write_binary(args.output, data)
     if args.test:
-        print_program(program)
-    print(f"Команд: {len(program)}")
+        print_bytes(program)
+    print(f"Размер двоичного файла: {len(data)} байт")
 
 
 def main(argv=None):
